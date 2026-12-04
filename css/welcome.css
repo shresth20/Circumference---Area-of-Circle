@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Welcome -- the desert night itself (assets/images/bg.png, already on the
+   page) with the title plate on the open sky, the bird waving on the sand
+   below, and life laid over it by js/welcome.js: a halo breathing round the
+   moon, shooting stars across the open sky. Everything placed in % of the
+   art box, which keeps the picture's own shape (1672 x 941).
+   ========================================================================== */
+.welcome {
+  --art-ratio: 1.7768;                        /* 1672 / 941 */
+  --art-w: max(100vw, 100dvh * var(--art-ratio));
+  --art-h: calc(var(--art-w) / var(--art-ratio));
+}
+
+.welcome__art,
+.welcome__stage {
+  position: absolute;
+  left: 50%;
+  width: var(--art-w);
+  height: var(--art-h);
+  margin-left: calc(var(--art-w) / -2);
+  top: calc((100dvh - var(--art-h)) / 2);
+}
+.welcome__art { overflow: hidden; pointer-events: none; }
+.welcome__stage { pointer-events: none; }
+
+.welcome__scene { position: absolute; inset: 0; }
+
+/* ---- The title plate, high on the sky beside the moon --------------------- */
+.welcome__title {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: title-in .7s cubic-bezier(.2, .8, .3, 1) .15s backwards;
+}
+@keyframes title-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); }
+  to   { opacity: 1; transform: translateX(-50%); }
+}
+
+/* ---- Loading line and Start, on the open sand under the title ------------- */
+.welcome__cta {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.welcome__cta > .loader,
+.welcome__cta > .start-btn { grid-area: 1 / 1; }
+
+/* ---- the layers (js/welcome.js) ------------------------------------------ */
+/* the moon's halo, breathing: bg.png's moon is at (1456, 128), r ~ 78px */
+.wfx-halo {
+  position: absolute;
+  left: 87.1%;
+  top: 13.6%;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 230, .5) 0%, rgba(255, 248, 214, .22) 42%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* movers: 1% x 1% of the art, moved by xPercent / yPercent */
+.wfx-mover {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1%; height: 1%;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.wfx-meteor__tail {
+  position: absolute;
+  left: 0; top: 0;
+  width: 900%;
+  aspect-ratio: 40 / 1;
+  transform-origin: 100% 50%;
+  translate: -100% -50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(233, 225, 255, .35) 60%, #fff 100%);
+}
+/* a star of the art, twinkling brighter */
+.wfx-spark {
+  position: absolute;
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(233, 225, 255, .55) 0%, rgba(199, 182, 255, .18) 30%, transparent 62%);
+}
+.wfx-spark svg { display: block; width: 100%; height: 100%; fill: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wfx-spark, .wfx-mover, .wfx-halo { display: none; }
+  .welcome__title { animation: none; }
+}

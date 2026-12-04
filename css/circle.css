@@ -1,0 +1,675 @@
+/* ==========================================================================
+   The figure: circles, radii, arcs, sectors, the ruler -- and the DOM cards,
+   the equation, the table, the slider and the dropdown laid over the stage.
+   Everything rests invisible; the beats reveal it.
+   ========================================================================== */
+
+/* ---- The circle (js/geo.js builds it) ------------------------------------- */
+.cg__fill {
+  fill: var(--pg-fill);
+  fill-opacity: .4;
+  opacity: 0;
+  transition: fill .5s ease, fill-opacity .5s ease;
+}
+.cg__fill.is-strong { fill-opacity: .8; }
+.cg__fill.is-faint { fill-opacity: .18; }
+.cg__fill.is-green { fill: var(--pg-green); fill-opacity: .85; }
+.cg__ring {
+  fill: none;
+  stroke: var(--c, var(--pg-edge));
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: stroke .4s ease, opacity .3s ease;
+}
+.cg__ring.is-orange { --c: var(--pg-orange); }
+.cg__ring.is-dim { opacity: .3; }
+.cg__ring.is-lit { filter: url(#partGlow); }
+
+/* A line on the figure: a radius, a diameter, a straight edge. */
+.cg__line {
+  fill: none;
+  stroke: var(--c, var(--pg-edge));
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: stroke .4s ease, opacity .3s ease;
+}
+.cg__line.is-orange { --c: var(--pg-orange); }
+.cg__line.is-green  { --c: var(--pg-green); }
+.cg__line.is-teal   { --c: var(--pg-teal); }
+.cg__line.is-purple { --c: var(--pg-purple); }
+.cg__line.is-grey   { --c: var(--pg-grey); }
+.cg__line.is-gold   { --c: var(--lime); }
+.cg__line.is-dim    { opacity: .3; }
+.cg__line.is-lit    { filter: url(#partGlow); }
+.cg__line.is-dotted { stroke-dasharray: 2 9; stroke-width: 3.5; }
+.cg__line.is-dashed { stroke-dasharray: 10 8; }
+.cg__line.is-wrong  { --c: var(--wrong-fill); stroke: var(--wrong-fill); }
+.cg__line.is-right  { --c: var(--right-fill); }
+
+/* An arc lit over the ring: the circumference being traced. */
+.cg__arc {
+  fill: none;
+  stroke: var(--c, var(--pg-orange));
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: stroke .4s ease;
+}
+.cg__arc.is-teal { --c: var(--pg-teal); }
+.cg__arc.is-lit { filter: url(#partGlow); }
+
+/* The unrolled boundary: the same ink as the ring, with its two cut ends. */
+.cg__tape {
+  fill: none;
+  stroke: var(--pg-edge);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.cg__end { fill: var(--pg-orange); stroke: var(--white); stroke-width: 1.6; opacity: 0; }
+
+/* The tap target over the ring (or any line): a wide, unpainted stroke. */
+.cg__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 34;
+  stroke-linecap: round;
+  cursor: pointer;
+  outline: none;
+  pointer-events: none;
+}
+.is-live .cg__hit { pointer-events: stroke; }
+.is-live .cg__hit.is-done { pointer-events: none; cursor: default; }
+.cg__hit:focus-visible { stroke: color-mix(in srgb, var(--lime) 30%, transparent); }
+.cg__line.is-tappable, .cg__ring.is-tappable { stroke-width: 8; transition: stroke .4s ease, opacity .3s ease, stroke-width .3s ease; }
+
+/* A glowing point: a halo breathing under a bright core. */
+.cg__dot { opacity: 0; }
+.cg__dot-halo {
+  fill: color-mix(in srgb, var(--lime) 55%, transparent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cg__dot-core {
+  fill: var(--lime);
+  stroke: var(--white);
+  stroke-width: 2.4;
+}
+.cg__dot.is-blue .cg__dot-core { fill: var(--pg-fill); }
+.cg__dot.is-blue .cg__dot-halo { fill: color-mix(in srgb, var(--pg-fill) 55%, transparent); }
+.cg__dot.is-orange .cg__dot-core { fill: var(--pg-orange); }
+.cg__dot.is-orange .cg__dot-halo { fill: color-mix(in srgb, var(--pg-orange) 55%, transparent); }
+.cg__dot-hit { fill: transparent; cursor: pointer; outline: none; pointer-events: none; }
+.is-live .cg__dot-hit { pointer-events: all; }
+.cg__dot-hit:focus-visible { stroke: var(--lime); stroke-width: 3; stroke-dasharray: 4 4; }
+
+/* Every word on the figure. */
+.cg__label {
+  fill: var(--c, var(--ink));
+  font-size: 26px;
+  opacity: 0;
+  transition: fill .3s ease;
+}
+.cg__label.is-italic { font-style: italic; }
+.cg__label.is-teal   { --c: var(--pg-teal); }
+.cg__label.is-orange { --c: var(--pg-orange); }
+.cg__label.is-purple { --c: var(--pg-purple); }
+.cg__label.is-grey   { --c: var(--pg-grey); }
+.cg__label.is-gold   { --c: var(--lime); }
+.cg__label.is-green  { --c: var(--pg-green); }
+.cg__label.is-blue   { --c: var(--pg-edge); }
+.cg__label.is-amber  { --c: var(--wrong-fill); }
+.cg__label.is-small  { font-size: 22px; }
+.cg__label.is-big    { font-size: 30px; }
+.cg__label.is-dim    { opacity: .35; }
+.cg__label.is-lit    { filter: drop-shadow(0 0 6px currentColor); }
+
+/* An arrowed measure under a line (the 22 cm span). */
+.cg__measure {
+  fill: none;
+  stroke: var(--c, var(--pg-grey));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.cg__measure.is-orange { --c: var(--pg-orange); }
+
+/* The dotted connector from a dock box to the part it names. */
+.cg__pointer {
+  fill: none;
+  stroke: var(--c, var(--pg-orange));
+  stroke-width: 3;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.cg__pointer-head { fill: var(--c, var(--pg-orange)); opacity: 0; }
+.cg__pointer.is-grey, .cg__pointer-head.is-grey { --c: var(--pg-grey); }
+.cg__pointer.is-green, .cg__pointer-head.is-green { --c: var(--pg-green); }
+
+/* A dock box a name is dragged into: dashed while it waits, solid once
+   filled. Drawn in the ink of the part it points at. */
+.cg__box {
+  fill: color-mix(in srgb, var(--c, var(--pg-orange)) 12%, transparent);
+  stroke: var(--c, var(--pg-orange));
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+  opacity: 0;
+  transition: stroke .2s ease, fill .2s ease, stroke-width .2s ease;
+}
+.cg__box.is-grey { --c: var(--pg-grey); }
+.cg__box.is-green { --c: var(--pg-green); }
+.cg__box.is-near { stroke: var(--lime); stroke-width: 4; fill: color-mix(in srgb, var(--lime) 22%, transparent); }
+.cg__box.is-filled { stroke-dasharray: none; fill: color-mix(in srgb, var(--c, var(--pg-orange)) 20%, var(--space-1)); }
+.cg__box-text { fill: var(--ink); font-size: 23px; stroke: none; opacity: 0; }
+.cg__box.is-right { stroke: var(--right-border); }
+.cg__box.is-right + .cg__box-text { fill: var(--right-fill); }
+
+/* The ruler: a warm wooden body with ticks and numbers. */
+.cg__ruler-body {
+  fill: #F3C64F;
+  stroke: #B8871B;
+  stroke-width: 2.4;
+  rx: 6;
+}
+.cg__ruler-tick { stroke: #6B4A08; stroke-width: 2; fill: none; }
+.cg__ruler-num {
+  fill: #4A3305;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  text-anchor: middle;
+}
+.cg__ruler { opacity: 0; }
+
+/* The scissors' head running along the cut. */
+.cg__scissor { fill: var(--white); stroke: var(--pg-orange); stroke-width: 2; opacity: 0; }
+
+/* A sector of the circle: the blue piece with its arc edge marked. */
+.cg__sector {
+  fill: var(--pg-fill);
+  fill-opacity: .82;
+  stroke: var(--pg-edge);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  transition: fill .5s ease;
+}
+.cg__sector.is-plain { fill: var(--space-1); fill-opacity: .9; }
+.cg__sector-arc {
+  fill: none;
+  stroke: var(--c, var(--pg-edge));
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+.cg__sector-arc.is-blue { --c: var(--pg-fill-lit); }
+.cg__sector-arc.is-white { --c: var(--white); }
+.cg__piece { cursor: default; }
+.cg__piece.is-live { cursor: grab; }
+.cg__piece.is-held { cursor: grabbing; }
+.cg__piece-hit { fill: transparent; stroke: transparent; stroke-width: 20; outline: none; pointer-events: none; }
+.is-live .cg__piece-hit { pointer-events: all; cursor: grab; }
+.cg__fold { stroke: var(--pg-orange); stroke-width: 3; fill: none; opacity: 0; }
+
+/* The dotted space a piece is dropped into. */
+.cg__slot {
+  fill: color-mix(in srgb, var(--pg-orange) 12%, transparent);
+  stroke: var(--pg-orange);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: stroke .2s ease, fill .2s ease, stroke-width .2s ease;
+  pointer-events: none;
+}
+.is-live .cg__slot { pointer-events: all; cursor: pointer; }
+.cg__slot.is-near { stroke: var(--lime); stroke-width: 4; fill: color-mix(in srgb, var(--lime) 22%, transparent); }
+
+/* The drag handle on the circle's edge (the π page). */
+.cg__handle { opacity: 0; outline: none; cursor: grab; pointer-events: none; }
+.is-live .cg__handle { pointer-events: all; }
+.cg__handle.is-held { cursor: grabbing; }
+.cg__handle-halo { fill: color-mix(in srgb, var(--pg-orange) 50%, transparent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.cg__handle-core { fill: var(--pg-orange); stroke: var(--white); stroke-width: 2.6; }
+.cg__handle-arrows { fill: none; stroke: var(--white); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cg__handle:focus-visible .cg__handle-core { stroke: var(--lime); stroke-width: 3.4; }
+.cg__handle.is-calling .cg__handle-halo { animation: dot-glow 1.6s ease-in-out infinite; }
+
+/* The big π. */
+.cg__pi {
+  fill: var(--pg-orange);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 150px;
+  text-anchor: middle;
+  opacity: 0;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--pg-orange) 60%, transparent));
+}
+
+/* The themed practice figures: the wheel, the pizza, the garden, the bed. */
+.cg__spoke { stroke: var(--pg-grey); stroke-width: 2.6; fill: none; }
+.cg__tyre { fill: none; stroke: #3B4466; stroke-width: 14; }
+.cg__hub { fill: var(--pg-grey); stroke: var(--white); stroke-width: 2; }
+.cg__ground { stroke: var(--pg-soil); stroke-width: 4; fill: none; stroke-linecap: round; }
+.cg__crust { fill: #E8B04B; stroke: #B97A24; stroke-width: 5; }
+.cg__cheese { fill: #F7CE63; }
+.cg__topping { fill: #D9452F; }
+.cg__leaf { fill: var(--pg-green-deep); }
+.cg__post { fill: var(--pg-soil); stroke: #7A4E2B; stroke-width: 1.6; }
+.cg__wall { fill: #8E86A8; stroke: #6B6386; stroke-width: 2; }
+.cg__wall-text { fill: var(--night-0); font-size: 20px; font-weight: 800; text-anchor: middle; }
+.cg__flower { opacity: .9; }
+
+/* ---- The pointing hand ------------------------------------------------- */
+.hand-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: visible;
+}
+.hand-layer .hand {
+  fill: var(--white);
+  stroke: var(--space-0);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: drop-shadow(0 3px 5px var(--shadow-deep));
+}
+.hand-layer .hand__ring {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 3;
+  opacity: 0;
+}
+.drag-guide {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+}
+.drag-guide__card {
+  position: absolute;
+  border: 3px dashed var(--cyan);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--space-1) 70%, transparent);
+}
+.drag-guide__hand {
+  position: absolute;
+  left: -8px;
+  top: -4px;
+  width: 44px;
+  height: 52px;
+  overflow: visible;
+}
+.drag-guide__hand path {
+  fill: var(--white);
+  stroke: var(--space-0);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ==========================================================================
+   The DOM layer: cards, captions, the table, the slider, the equation and
+   its dropdown
+   ========================================================================== */
+.card {
+  position: absolute;
+  max-width: 72%;
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 2vw, 26px);
+  border-radius: clamp(10px, 1.8vh, 18px);
+  border: 3px solid var(--panel-rim);
+  background: linear-gradient(180deg, var(--panel-lit) 0%, var(--panel) 100%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cyan) 18%, transparent),
+    0 0 14px 1px var(--panel-glow-dim),
+    0 10px 24px var(--shadow-deep);
+  color: var(--ink);
+  opacity: 0;
+}
+/* The formula card: the gold words alone -- no plate, no rim. */
+.card--formula {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.card--formula .card__row { color: var(--lime); }
+/* A one-line rule: a centred card (left 50%) is otherwise held to half the
+   board, which breaks a short sentence over two lines. */
+.card--line { width: max-content; max-width: 90%; }
+/* A line at the figure's own label size. */
+.card--fig .card__row { font-size: calc(var(--stage-full-w) * .026); }
+/* The big formula plate (C = 2πr, A = πr²): a warm rim, like the theme's
+   highlight boxes in the storyboard. */
+.card--rule {
+  border-color: var(--pg-orange);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pg-orange) 14%, var(--space-1)) 0%, var(--panel) 100%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--pg-orange) 22%, transparent),
+    0 0 18px 2px color-mix(in srgb, var(--pg-orange) 30%, transparent),
+    0 10px 24px var(--shadow-deep);
+  padding-inline: 1.2em;
+}
+.card__title {
+  margin: 0 0 .2em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(14px, 2.6vh, 26px);
+  letter-spacing: .4px;
+  color: var(--cyan-soft);
+  text-align: center;
+}
+.card__row {
+  display: block;
+  margin: .12em 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(17px, 3.3vh, 34px);
+  letter-spacing: .4px;
+  line-height: 1.15;
+  white-space: normal;
+  text-align: center;
+}
+.card__row sup { font-size: .6em; line-height: 0; vertical-align: super; }
+.card__row.is-result { color: var(--lime); }
+.card__row.is-soft { color: var(--ink-soft); font-weight: 700; font-size: clamp(13px, 2.4vh, 24px); }
+.card--recap { padding-inline: 1.4em; }
+.card__row.is-big { font-size: clamp(28px, 6vh, 60px); line-height: 1.1; }
+/* A line set beside the bird's words: at the bubble's own type size. */
+.card--msg .card__row,
+.card--msg .card__row.is-big { font-size: var(--bubble-beside-fs); font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+.card__row.is-note { font-family: var(--font-body); font-weight: 600; font-size: clamp(12px, 2.1vh, 20px); color: var(--ink-soft); white-space: normal; line-height: 1.3; }
+.card__row .k-teal { color: var(--pg-teal); }
+.card__row .k-orange { color: var(--pg-orange); }
+.card__row .k-lime { color: var(--lime); }
+.card__row .k-purple { color: var(--pg-purple); }
+.card__row .k-blue { color: var(--pg-edge); }
+.card__row .k-green { color: var(--pg-green); }
+.card__row .k-soft { color: var(--ink-soft); }
+.card.is-lit { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lime) 30%, transparent), 0 0 26px 4px color-mix(in srgb, var(--lime) 55%, transparent), 0 10px 24px var(--shadow-deep); border-color: var(--lime); }
+.card--formula.is-lit { box-shadow: none; }
+.card--formula.is-lit .card__row { text-shadow: 0 0 14px color-mix(in srgb, var(--lime) 75%, transparent); }
+.card--calc .card__row { font-size: clamp(16px, 3vh, 30px); }
+
+/* A caption: a short chip on the figure ("8 equal pieces"). */
+.caption {
+  position: absolute;
+  padding: .25em .9em .3em;
+  border-radius: 999px;
+  border: 2.5px solid var(--cyan);
+  background: var(--panel);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(13px, 2.4vh, 24px);
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 0 12px var(--panel-glow-dim), 0 6px 14px var(--shadow-deep);
+  opacity: 0;
+}
+.caption.is-lime { border-color: var(--lime); color: var(--lime); }
+.caption.is-teal { border-color: var(--pg-teal); color: var(--pg-teal); }
+.caption.is-orange { border-color: var(--pg-orange); color: var(--pg-orange); }
+.caption.is-blue { border-color: var(--pg-edge); color: var(--pg-edge); }
+.caption.is-white { border-color: var(--white); color: var(--white); }
+.caption sup { font-size: .6em; vertical-align: super; }
+
+/* The small pill buttons on the stage. */
+.pill-btn {
+  --edge: 3px;
+  --sink: 0px;
+  position: absolute;
+  appearance: none;
+  padding: .3em 1em .34em;
+  border: 2.5px solid var(--pill-border);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--pill-face-mid) 0%, var(--pill-face-low) 100%);
+  box-shadow: 0 var(--edge) 0 var(--pill-wall), 0 0 10px var(--panel-glow-dim);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(12px, 2.2vh, 22px);
+  color: var(--ink);
+  cursor: pointer;
+  translate: 0 var(--sink);
+  opacity: 0;
+}
+.pill-btn:hover { filter: brightness(1.12); }
+.pill-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+/* ---- The readings beside the π circle ------------------------------------
+   Diameter = 7 cm / Circumference = 22 cm / C ÷ D ≈ 3.14, as the slides lay
+   them out on the right half. */
+.pi-read {
+  position: absolute;
+  right: 4%;
+  top: 12%;
+  width: 46%;
+  display: grid;
+  gap: clamp(4px, 1.2vh, 12px);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(15px, 2.9vh, 30px);
+  opacity: 0;
+  pointer-events: none;
+}
+.pi-read__row { white-space: nowrap; }
+.pi-read__row .k-val { font-variant-numeric: tabular-nums; }
+.pi-read__row.is-rule { margin-top: .4em; }
+
+/* ---- The C / d / C÷d table -------------------------------------------------
+   Three tappable columns. Each column is a button holding its header and its
+   five values, so the whole column lights, shakes or greens as one thing. */
+.ptable {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  transform: translateX(-50%);
+  display: flex;
+  border-radius: clamp(10px, 1.8vh, 18px);
+  border: 3px solid var(--panel-rim);
+  background: linear-gradient(180deg, var(--panel-lit) 0%, var(--panel) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 18%, transparent), 0 0 14px 1px var(--panel-glow-dim), 0 10px 24px var(--shadow-deep);
+  overflow: hidden;
+  opacity: 0;
+}
+.ptable__col {
+  appearance: none;
+  margin: 0;
+  padding: 0 clamp(14px, 2vw, 30px);
+  border: 0;
+  background: none;
+  display: grid;
+  font-family: var(--font-display);
+  color: var(--ink);
+  cursor: default;
+  pointer-events: none;
+  transition: background .25s ease;
+}
+.ptable__col + .ptable__col { border-left: 2px solid color-mix(in srgb, var(--cyan) 30%, transparent); }
+.ptable.is-live .ptable__col { pointer-events: auto; cursor: pointer; }
+.ptable.is-live .ptable__col:hover { background: color-mix(in srgb, var(--space-2) 60%, transparent); }
+.ptable__col.is-done { pointer-events: none; cursor: default; }
+.ptable__th {
+  padding: .4em .2em .3em;
+  font-weight: 800;
+  font-size: clamp(13px, 2.4vh, 25px);
+  color: var(--cyan-soft);
+  border-bottom: 2px solid color-mix(in srgb, var(--cyan) 30%, transparent);
+  white-space: nowrap;
+}
+.ptable__td {
+  padding: .22em .2em;
+  font-weight: 700;
+  font-size: clamp(12px, 2.3vh, 24px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+}
+.ptable__col.is-wrong { background: color-mix(in srgb, var(--wrong-border) 30%, transparent) !important; }
+.ptable__col.is-right { background: color-mix(in srgb, var(--right-border) 26%, transparent) !important; }
+.ptable__col.is-right .ptable__th, .ptable__col.is-right .ptable__td { color: var(--right-fill); }
+.ptable__col.is-faded { opacity: .45; }
+
+/* ---- The sectors slider ----------------------------------------------------
+   A track with four stops (8, 16, 32, 64) and a round knob. */
+.slider {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  width: min(46%, 520px);
+  padding: 0 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.slider.is-live { pointer-events: auto; }
+.slider__track {
+  position: relative;
+  height: clamp(6px, 1.2vh, 10px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cyan) 26%, transparent);
+  box-shadow: inset 0 1px 2px var(--shadow-deep), 0 0 0 1px color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+.slider__fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pg-orange-deep) 0%, var(--pg-orange) 100%);
+}
+.slider__knob {
+  position: absolute;
+  left: 0%;
+  top: 50%;
+  width: clamp(22px, 4.2vh, 36px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid var(--white);
+  background: radial-gradient(circle at 50% 30%, var(--pg-orange) 0%, var(--pg-orange-deep) 90%);
+  box-shadow: 0 3px 8px var(--shadow-deep), 0 0 12px color-mix(in srgb, var(--pg-orange) 50%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.slider.is-held .slider__knob { cursor: grabbing; }
+.slider__knob:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.slider__stops {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .45em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(12px, 2.2vh, 22px);
+  color: var(--ink-soft);
+}
+.slider__stops span { width: 2.2em; text-align: center; }
+.slider__stops span:first-child { text-align: left; }
+.slider__stops span:last-child { text-align: right; }
+.slider__stops .is-at { color: var(--lime); }
+
+/* ---- The equation, built line by line, and the dropdown in its last line -- */
+.eq {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: clamp(4px, .9vh, 10px);
+  padding: clamp(8px, 1.5vh, 16px) clamp(14px, 2vw, 28px);
+  border-radius: clamp(10px, 1.8vh, 18px);
+  border: 3px solid var(--panel-rim);
+  background: linear-gradient(180deg, var(--panel-lit) 0%, var(--panel) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 18%, transparent), 0 0 14px 1px var(--panel-glow-dim), 0 10px 24px var(--shadow-deep);
+  opacity: 0;
+  pointer-events: auto;
+}
+.eq__line {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(14px, 2.7vh, 28px);
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: color .3s ease;
+}
+.eq__line sup { font-size: .6em; line-height: 0; vertical-align: super; }
+.eq__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  font-size: .78em;
+  color: var(--cyan-soft);
+}
+.eq__line.is-lit { color: var(--lime); }
+.eq__line .k-teal { color: var(--pg-teal); }
+.eq__line .k-orange { color: var(--pg-orange); }
+.eq__word { display: inline-block; }
+.eq__line.is-done { color: var(--right-fill); }
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown__btn {
+  --edge: 3px;
+  --sink: 0px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-width: 7.5em;
+  padding: .22em .7em .26em .9em;
+  border: 3px solid var(--cyan);
+  border-radius: .45em;
+  background: var(--space-0);
+  font: inherit;
+  color: var(--lime);
+  cursor: pointer;
+  translate: 0 var(--sink);
+  transition: border-color .25s ease, color .25s ease, box-shadow .25s ease;
+}
+.dropdown__btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.dropdown__btn .chev { margin-left: auto; width: .7em; height: .5em; }
+.dropdown__btn.is-right { border-color: var(--right-border); color: var(--right-fill); box-shadow: 0 0 14px color-mix(in srgb, var(--right-fill) 45%, transparent); animation: none; }
+.dropdown__btn.is-wrong { border-color: var(--wrong-border); color: var(--wrong-fill); box-shadow: 0 0 14px color-mix(in srgb, var(--wrong-fill) 45%, transparent); animation: none; }
+.dropdown.is-done .dropdown__btn { pointer-events: none; }
+.dropdown__list {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  min-width: 100%;
+  margin: 0;
+  padding: .3em;
+  list-style: none;
+  border: 3px solid var(--cyan);
+  border-radius: .5em;
+  background: var(--space-1);
+  box-shadow: 0 0 16px var(--panel-glow-dim), 0 10px 24px var(--shadow-deep);
+  z-index: 3;
+}
+.dropdown__list[hidden] { display: none; }
+.dropdown__item {
+  padding: .25em .7em;
+  border-radius: .35em;
+  font: inherit;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dropdown__item sup { font-size: .6em; vertical-align: super; }
+.dropdown__item:hover, .dropdown__item.is-focus { background: var(--space-2); color: var(--lime); }
+.dropdown__item.is-struck { opacity: .4; pointer-events: none; }
+.dropdown__tick { width: .9em; height: .9em; display: none; }
+.dropdown__btn.is-right .dropdown__tick { display: block; }
+
+/* The welcome banner used again on the summary page. */
+.layer .banner { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); opacity: 0; }
